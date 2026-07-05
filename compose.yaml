@@ -1,0 +1,27 @@
+﻿services:
+  shoppingcart.api:
+    image: shoppingcart.api
+    build:
+      context: .
+      dockerfile: ShoppingCart.Api/Dockerfile
+    ports:
+      - "8080:8080"
+    depends_on:
+      - shoppingcart.db
+    environment:
+      - ConnectionStrings__DefaultConnection=Host=shoppingcart.db;Port=5432;Database=shoppingcart;Username=postgres;Password=postgres
+
+  shoppingcart.db:
+    image: postgres:16
+    environment:
+      - POSTGRES_DB=shoppingcart
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - shoppingcart-db-data:/var/lib/postgresql/data
+
+volumes:
+  shoppingcart-db-data:
+

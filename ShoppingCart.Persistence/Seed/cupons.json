@@ -1,0 +1,5 @@
+[
+  { "couponCode": "BEMVINDO10", "expiration": "2027-12-31T23:59:59Z", "discountValue": 10, "discountType": "Percentage" },
+  { "couponCode": "PROMO15", "expiration": "2027-12-31T23:59:59Z", "discountValue": 15, "discountType": "Percentage" },
+  { "couponCode": "DESCONTO5", "expiration": "2027-12-31T23:59:59Z", "discountValue": 5, "discountType": "FixedAmount" }
+]
