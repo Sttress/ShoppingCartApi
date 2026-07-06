@@ -12,6 +12,7 @@ public class CartRepository(AppDbContext context) : ICartRepository
         var query = context.Carts
             .AsNoTracking()
             .Include(c => c.Itens)
+            .AsSplitQuery()
             .OrderByDescending(c => c.CreatedOn);
 
         var totalCount = await query.CountAsync(cancellationToken);

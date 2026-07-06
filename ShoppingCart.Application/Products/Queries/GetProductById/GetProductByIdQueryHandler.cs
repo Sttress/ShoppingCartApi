@@ -1,11 +1,11 @@
-using MediatR;
 using ShoppingCart.Application.Common;
 using ShoppingCart.Domain;
+using ShoppingCart.Domain.Products;
 
 namespace ShoppingCart.Application.Products.Queries.GetProductById;
 
 public sealed class GetProductByIdQueryHandler(IUnitOfWork unitOfWork)
-    : IRequestHandler<GetProductByIdQuery, Result<ProductResponse>>
+    : IQueryHandler<GetProductByIdQuery, ProductResponse>
 {
     public async Task<Result<ProductResponse>> Handle(GetProductByIdQuery request, CancellationToken cancellationToken)
     {
@@ -13,10 +13,9 @@ public sealed class GetProductByIdQueryHandler(IUnitOfWork unitOfWork)
 
         if (product is null)
         {
-            return Result.Failure<ProductResponse>(
-                Error.NotFound("Product.NotFound", $"Produto '{request.Id}' não encontrado."));
+            return ProductErrors.NotFound(request.Id);
         }
 
-        return Result.Success(new ProductResponse(product.Id, product.Name, product.Price, product.Quantity));
+        return new ProductResponse(product.Id, product.Name, product.Price, product.Quantity);
     }
 }

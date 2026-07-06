@@ -1,11 +1,10 @@
-using MediatR;
 using ShoppingCart.Application.Common;
 using ShoppingCart.Domain;
 
 namespace ShoppingCart.Application.Carts.Queries.GetCarts;
 
 public sealed class GetCartsQueryHandler(IUnitOfWork unitOfWork)
-    : IRequestHandler<GetCartsQuery, Result<PagedResult<CartResponse>>>
+    : IQueryHandler<GetCartsQuery, PagedResult<CartResponse>>
 {
     public async Task<Result<PagedResult<CartResponse>>> Handle(GetCartsQuery request, CancellationToken cancellationToken)
     {
@@ -13,6 +12,6 @@ public sealed class GetCartsQueryHandler(IUnitOfWork unitOfWork)
 
         var responses = items.Select(c => c.ToResponse()).ToList();
 
-        return Result.Success(new PagedResult<CartResponse>(responses, request.Page, request.PageSize, totalCount));
+        return new PagedResult<CartResponse>(responses, request.Page, request.PageSize, totalCount);
     }
 }

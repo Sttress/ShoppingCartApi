@@ -1,13 +1,13 @@
-using MediatR;
 using ShoppingCart.Application.Common;
 using ShoppingCart.Domain;
 using ShoppingCart.Domain.Carts;
+using ShoppingCart.Domain.Coupons;
 using ShoppingCart.Domain.Products;
 
 namespace ShoppingCart.Application.Carts.Commands.CreateCart;
 
 public sealed class CreateCartCommandHandler(IUnitOfWork unitOfWork)
-    : IRequestHandler<CreateCartCommand, Result<CartResponse>>
+    : ICommandHandler<CreateCartCommand, CartResponse>
 {
     public async Task<Result<CartResponse>> Handle(CreateCartCommand request, CancellationToken cancellationToken)
     {
@@ -24,14 +24,12 @@ public sealed class CreateCartCommandHandler(IUnitOfWork unitOfWork)
             var product = await unitOfWork.Products.GetByIdAsync(item.ProductId, cancellationToken);
             if (product is null)
             {
-                return Result.Failure<CartResponse>(
-                    Error.NotFound("Product.NotFound", $"Produto '{item.ProductId}' não encontrado."));
+                return ProductErrors.NotFound(item.ProductId);
             }
 
             if (!product.HasStock(item.Quantity))
             {
-                return Result.Failure<CartResponse>(
-                    Error.Failure("Product.InsufficientStock", $"Estoque insuficiente para o produto '{product.Name}'."));
+                return ProductErrors.InsufficientStock(product.Name);
             }
 
             products[item.ProductId] = product;
@@ -43,14 +41,12 @@ public sealed class CreateCartCommandHandler(IUnitOfWork unitOfWork)
             var cupom = await unitOfWork.Cupons.GetByCodeAsync(request.CouponCode, cancellationToken);
             if (cupom is null)
             {
-                return Result.Failure<CartResponse>(
-                    Error.NotFound("Cupom.NotFound", $"Cupom '{request.CouponCode}' não encontrado."));
+                return CupomErrors.NotFound(request.CouponCode);
             }
 
             if (cupom.Expiration < DateTime.UtcNow)
             {
-                return Result.Failure<CartResponse>(
-                    Error.Failure("Cupom.Expired", $"Cupom '{request.CouponCode}' está expirado."));
+                return CupomErrors.Expired(request.CouponCode);
             }
 
             cart.ApplyCoupon(new CupomAdd(cupom.CouponCode!, cupom.Expiration, cupom.DiscountValue, cupom.DiscountType));
@@ -66,6 +62,6 @@ public sealed class CreateCartCommandHandler(IUnitOfWork unitOfWork)
         unitOfWork.Carts.Add(cart);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Result.Success(cart.ToResponse());
+        return cart.ToResponse();
     }
 }

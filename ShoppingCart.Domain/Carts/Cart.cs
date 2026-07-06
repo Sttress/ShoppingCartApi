@@ -21,6 +21,13 @@ public sealed class Cart : BaseEntity
 
     public void AddItem(Guid productId, string productDescription, decimal unitPrice, int quantity)
     {
+        EnsureIsOpen();
+
+        if (quantity <= 0)
+        {
+            throw CartErrors.InvalidQuantity(quantity);
+        }
+
         var existingItem = _itens.FirstOrDefault(i => i.ProductId == productId);
         if (existingItem is not null)
         {
@@ -31,15 +38,38 @@ public sealed class Cart : BaseEntity
         _itens.Add(new CartItem(Id, productId, productDescription, unitPrice, quantity));
     }
 
-    public void ApplyCoupon(CupomAdd cupom) => Cupom = cupom;
+    public void ApplyCoupon(CupomAdd cupom)
+    {
+        EnsureIsOpen();
+
+        if (cupom.Expiration < DateTime.UtcNow)
+        {
+            throw CartErrors.CouponExpired(cupom.CouponCode);
+        }
+
+        Cupom = cupom;
+    }
 
     public void Finish()
     {
+        if (Status == CartStatus.Closed)
+        {
+            throw CartErrors.AlreadyFinished();
+        }
+
         if (_itens.Count == 0)
         {
-            throw new InvalidOperationException("Não é possível finalizar um carrinho sem itens.");
+            throw CartErrors.EmptyCart();
         }
 
         Status = CartStatus.Closed;
+    }
+
+    private void EnsureIsOpen()
+    {
+        if (Status != CartStatus.Open)
+        {
+            throw CartErrors.CannotModifyFinishedCart();
+        }
     }
 }

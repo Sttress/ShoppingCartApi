@@ -92,4 +92,55 @@ public class CartTests
 
         Assert.Throws<InvalidOperationException>(() => cart.Finish());
     }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void AddItem_WithNonPositiveQuantity_Throws(int quantity)
+    {
+        var cart = Cart.Create();
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => cart.AddItem(Guid.NewGuid(), "Produto", 100m, quantity));
+    }
+
+    [Fact]
+    public void AddItem_AfterFinish_Throws()
+    {
+        var cart = Cart.Create();
+        cart.AddItem(Guid.NewGuid(), "Produto", 100m, 1);
+        cart.Finish();
+
+        Assert.Throws<InvalidOperationException>(() => cart.AddItem(Guid.NewGuid(), "Outro Produto", 50m, 1));
+    }
+
+    [Fact]
+    public void ApplyCoupon_AfterFinish_Throws()
+    {
+        var cart = Cart.Create();
+        cart.AddItem(Guid.NewGuid(), "Produto", 100m, 1);
+        cart.Finish();
+
+        Assert.Throws<InvalidOperationException>(() =>
+            cart.ApplyCoupon(new CupomAdd("PROMO10", DateTime.UtcNow.AddDays(1), 10m, DiscountType.Percentage)));
+    }
+
+    [Fact]
+    public void ApplyCoupon_WithExpiredCoupon_Throws()
+    {
+        var cart = Cart.Create();
+        cart.AddItem(Guid.NewGuid(), "Produto", 100m, 1);
+
+        Assert.Throws<InvalidOperationException>(() =>
+            cart.ApplyCoupon(new CupomAdd("VENCIDO", DateTime.UtcNow.AddDays(-1), 10m, DiscountType.Percentage)));
+    }
+
+    [Fact]
+    public void Finish_WhenAlreadyClosed_Throws()
+    {
+        var cart = Cart.Create();
+        cart.AddItem(Guid.NewGuid(), "Produto", 100m, 1);
+        cart.Finish();
+
+        Assert.Throws<InvalidOperationException>(() => cart.Finish());
+    }
 }

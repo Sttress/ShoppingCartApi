@@ -91,7 +91,7 @@ public class CreateCartCommandHandlerTests
         var result = await handler.Handle(command, CancellationToken.None);
 
         Assert.True(result.IsFailure);
-        Assert.Equal(ErrorType.Failure, result.Error.Type);
+        Assert.Equal(ErrorType.Conflict, result.Error.Type);
         Assert.Equal(2, product.Quantity);
         _unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
@@ -129,7 +129,7 @@ public class CreateCartCommandHandlerTests
         var result = await handler.Handle(command, CancellationToken.None);
 
         Assert.True(result.IsFailure);
-        Assert.Equal(ErrorType.Failure, result.Error.Type);
+        Assert.Equal(ErrorType.Conflict, result.Error.Type);
     }
 
     [Fact]
@@ -148,7 +148,7 @@ public class CreateCartCommandHandlerTests
         var result = await handler.Handle(command, CancellationToken.None);
 
         Assert.True(result.IsFailure);
-        Assert.Equal(ErrorType.Failure, result.Error.Type);
+        Assert.Equal(ErrorType.Conflict, result.Error.Type);
         Assert.Equal(15, product.Quantity);
     }
 }

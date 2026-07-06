@@ -1,11 +1,11 @@
-using MediatR;
 using ShoppingCart.Application.Common;
 using ShoppingCart.Domain;
+using ShoppingCart.Domain.Coupons;
 
 namespace ShoppingCart.Application.Coupons.Queries.GetCupomByCode;
 
 public sealed class GetCupomByCodeQueryHandler(IUnitOfWork unitOfWork)
-    : IRequestHandler<GetCupomByCodeQuery, Result<CupomResponse>>
+    : IQueryHandler<GetCupomByCodeQuery, CupomResponse>
 {
     public async Task<Result<CupomResponse>> Handle(GetCupomByCodeQuery request, CancellationToken cancellationToken)
     {
@@ -13,10 +13,9 @@ public sealed class GetCupomByCodeQueryHandler(IUnitOfWork unitOfWork)
 
         if (cupom is null)
         {
-            return Result.Failure<CupomResponse>(
-                Error.NotFound("Cupom.NotFound", $"Cupom '{request.CouponCode}' não encontrado."));
+            return CupomErrors.NotFound(request.CouponCode);
         }
 
-        return Result.Success(new CupomResponse(cupom.Id, cupom.CouponCode!, cupom.Expiration, cupom.DiscountValue, cupom.DiscountType));
+        return new CupomResponse(cupom.Id, cupom.CouponCode!, cupom.Expiration, cupom.DiscountValue, cupom.DiscountType);
     }
 }

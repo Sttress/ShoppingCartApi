@@ -2,29 +2,28 @@ using FluentValidation;
 using FluentValidation.Results;
 using MediatR;
 using Moq;
-using ShoppingCart.Application.Common;
 using ShoppingCart.Application.Common.Behaviors;
 
 namespace ShoppingCart.Application.Tests.Common.Behaviors;
 
 public class ValidationBehaviorTests
 {
-    public sealed record TestRequest(string Name) : IRequest<Result<string>>;
+    public sealed record TestRequest(string Name) : IRequest<string>;
 
     [Fact]
     public async Task Handle_WithNoValidators_CallsNext()
     {
-        var behavior = new ValidationBehavior<TestRequest, Result<string>>([]);
+        var behavior = new ValidationBehavior<TestRequest, string>([]);
         var nextCalled = false;
 
         var response = await behavior.Handle(new TestRequest("ok"), _ =>
         {
             nextCalled = true;
-            return Task.FromResult(Result.Success("ok"));
+            return Task.FromResult("ok");
         }, CancellationToken.None);
 
         Assert.True(nextCalled);
-        Assert.True(response.IsSuccess);
+        Assert.Equal("ok", response);
     }
 
     [Fact]
@@ -35,21 +34,21 @@ public class ValidationBehaviorTests
             .Setup(v => v.ValidateAsync(It.IsAny<TestRequest>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ValidationResult());
 
-        var behavior = new ValidationBehavior<TestRequest, Result<string>>([validator.Object]);
+        var behavior = new ValidationBehavior<TestRequest, string>([validator.Object]);
         var nextCalled = false;
 
         var response = await behavior.Handle(new TestRequest("ok"), _ =>
         {
             nextCalled = true;
-            return Task.FromResult(Result.Success("ok"));
+            return Task.FromResult("ok");
         }, CancellationToken.None);
 
         Assert.True(nextCalled);
-        Assert.True(response.IsSuccess);
+        Assert.Equal("ok", response);
     }
 
     [Fact]
-    public async Task Handle_WhenValidationFails_ReturnsFailureWithoutCallingNext()
+    public async Task Handle_WhenValidationFails_ThrowsValidationExceptionWithoutCallingNext()
     {
         var failures = new List<ValidationFailure> { new("Name", "Nome é obrigatório") };
         var validator = new Mock<IValidator<TestRequest>>();
@@ -57,18 +56,17 @@ public class ValidationBehaviorTests
             .Setup(v => v.ValidateAsync(It.IsAny<TestRequest>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ValidationResult(failures));
 
-        var behavior = new ValidationBehavior<TestRequest, Result<string>>([validator.Object]);
+        var behavior = new ValidationBehavior<TestRequest, string>([validator.Object]);
         var nextCalled = false;
 
-        var response = await behavior.Handle(new TestRequest(""), _ =>
-        {
-            nextCalled = true;
-            return Task.FromResult(Result.Success("ok"));
-        }, CancellationToken.None);
+        var exception = await Assert.ThrowsAsync<ValidationException>(() =>
+            behavior.Handle(new TestRequest(""), _ =>
+            {
+                nextCalled = true;
+                return Task.FromResult("ok");
+            }, CancellationToken.None));
 
         Assert.False(nextCalled);
-        Assert.True(response.IsFailure);
-        var validationError = Assert.IsType<ValidationError>(response.Error);
-        Assert.Contains("Name", validationError.Failures.Keys);
+        Assert.Contains(exception.Errors, e => e.PropertyName == "Name");
     }
 }

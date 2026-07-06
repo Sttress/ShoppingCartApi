@@ -1,4 +1,5 @@
 using ShoppingCart.Application.Common;
+using ShoppingCart.Domain;
 
 namespace ShoppingCart.Api.Common;
 
@@ -12,15 +13,11 @@ public static class ResultExtensions
 
     private static IResult ToProblem(Error error)
     {
-        if (error is ValidationError validationError)
-        {
-            return Results.ValidationProblem(validationError.Failures, title: "Erro de validação");
-        }
-
         var statusCode = error.Type switch
         {
             ErrorType.NotFound => StatusCodes.Status404NotFound,
             ErrorType.Validation => StatusCodes.Status400BadRequest,
+            ErrorType.Conflict => StatusCodes.Status409Conflict,
             _ => StatusCodes.Status400BadRequest
         };
 
@@ -28,6 +25,7 @@ public static class ResultExtensions
         {
             ErrorType.NotFound => "Recurso não encontrado",
             ErrorType.Validation => "Erro de validação",
+            ErrorType.Conflict => "Conflito de estado",
             _ => "Erro na requisição"
         };
 

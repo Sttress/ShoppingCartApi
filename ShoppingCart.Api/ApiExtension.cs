@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using Scalar.AspNetCore;
+using ShoppingCart.Api.Common;
 
 namespace ShoppingCart.Api;
 
@@ -11,6 +12,7 @@ public static class ApiExtension
     {
         services.AddOpenApi();
         services.AddProblemDetails();
+        services.AddExceptionHandler<ValidationExceptionHandler>();
         services.ConfigureHttpJsonOptions(options =>
             options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
@@ -25,7 +27,8 @@ public static class ApiExtension
 
     public static WebApplication UseApi(this WebApplication app)
     {
-        // Documentação disponível em qualquer ambiente (local ou container), não só em Development.
+        app.UseExceptionHandler();
+
         app.MapOpenApi();
         app.MapScalarApiReference();
 
