@@ -11,8 +11,6 @@ public sealed class CreateCartCommandHandler(IUnitOfWork unitOfWork)
 {
     public async Task<Result<CartResponse>> Handle(CreateCartCommand request, CancellationToken cancellationToken)
     {
-        // Agrega quantidades de itens repetidos com o mesmo produto antes de validar estoque,
-        // senão duas linhas de 10 unidades cada passariam na validação individual mesmo com estoque pra só 15.
         var aggregatedItems = request.Items
             .GroupBy(i => i.ProductId)
             .Select(g => new { ProductId = g.Key, Quantity = g.Sum(i => i.Quantity) })
@@ -68,15 +66,6 @@ public sealed class CreateCartCommandHandler(IUnitOfWork unitOfWork)
         unitOfWork.Carts.Add(cart);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Result.Success(MapToResponse(cart));
+        return Result.Success(cart.ToResponse());
     }
-
-    private static CartResponse MapToResponse(Cart cart) => new(
-        cart.Id,
-        cart.Itens.Select(i => new CartItemResponse(i.ProductId, i.ProductDescription, i.UnitPrice, i.Quantity, i.TotalPrice)).ToList(),
-        cart.Cupom?.CouponCode,
-        cart.SubTotal,
-        cart.Discount,
-        cart.TotalPrice,
-        cart.Status.ToString());
 }

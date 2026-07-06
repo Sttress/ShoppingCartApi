@@ -7,7 +7,15 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <Folder Include="Audit\" />
+      <Compile Remove="Audit\**" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <EmbeddedResource Remove="Audit\**" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <None Remove="Audit\**" />
     </ItemGroup>
 
 </Project>
