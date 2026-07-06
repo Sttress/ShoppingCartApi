@@ -42,7 +42,7 @@ public sealed class Cart : BaseEntity
     {
         EnsureIsOpen();
 
-        if (cupom.Expiration < DateTime.UtcNow)
+        if (cupom.IsExpired)
         {
             throw CartErrors.CouponExpired(cupom.CouponCode);
         }

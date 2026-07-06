@@ -11,28 +11,22 @@ public sealed class CreateCartCommandHandler(IUnitOfWork unitOfWork)
 {
     public async Task<Result<CartResponse>> Handle(CreateCartCommand request, CancellationToken cancellationToken)
     {
-        var aggregatedItems = request.Items
-            .GroupBy(i => i.ProductId)
-            .Select(g => new { ProductId = g.Key, Quantity = g.Sum(i => i.Quantity) })
-            .ToList();
-
         var products = new Dictionary<Guid, Product>();
         var cart = Cart.Create();
 
-        foreach (var item in aggregatedItems)
+        foreach (var item in request.Items)
         {
-            var product = await unitOfWork.Products.GetByIdAsync(item.ProductId, cancellationToken);
-            if (product is null)
+            if (!products.TryGetValue(item.ProductId, out var product))
             {
-                return ProductErrors.NotFound(item.ProductId);
+                product = await unitOfWork.Products.GetByIdAsync(item.ProductId, cancellationToken);
+                if (product is null)
+                {
+                    return ProductErrors.NotFound(item.ProductId);
+                }
+
+                products[item.ProductId] = product;
             }
 
-            if (!product.HasStock(item.Quantity))
-            {
-                return ProductErrors.InsufficientStock(product.Name);
-            }
-
-            products[item.ProductId] = product;
             cart.AddItem(product.Id, product.Name, product.Price, item.Quantity);
         }
 
@@ -44,17 +38,21 @@ public sealed class CreateCartCommandHandler(IUnitOfWork unitOfWork)
                 return CupomErrors.NotFound(request.CouponCode);
             }
 
-            if (cupom.Expiration < DateTime.UtcNow)
+            if (cupom.IsExpired)
             {
                 return CupomErrors.Expired(request.CouponCode);
             }
 
-            cart.ApplyCoupon(new CupomAdd(cupom.CouponCode!, cupom.Expiration, cupom.DiscountValue, cupom.DiscountType));
+            cart.ApplyCoupon(CupomAdd.FromCupom(cupom));
         }
 
-        foreach (var item in aggregatedItems)
+        foreach (var cartItem in cart.Itens)
         {
-            products[item.ProductId].DecreaseStock(item.Quantity);
+            var product = products[cartItem.ProductId];
+            if (!product.TryDecreaseStock(cartItem.Quantity))
+            {
+                return ProductErrors.InsufficientStock(product.Name);
+            }
         }
 
         cart.Finish();

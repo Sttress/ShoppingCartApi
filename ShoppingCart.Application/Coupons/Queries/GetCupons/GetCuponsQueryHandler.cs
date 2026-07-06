@@ -11,7 +11,7 @@ public sealed class GetCuponsQueryHandler(IUnitOfWork unitOfWork)
         var (items, totalCount) = await unitOfWork.Cupons.GetPagedAsync(request.Page, request.PageSize, cancellationToken);
 
         var responses = items
-            .Select(c => new CupomResponse(c.Id, c.CouponCode!, c.Expiration, c.DiscountValue, c.DiscountType))
+            .Select(c => new CupomResponse(c.Id, c.CouponCode, c.Expiration, c.DiscountValue, c.DiscountType))
             .ToList();
 
         return new PagedResult<CupomResponse>(responses, request.Page, request.PageSize, totalCount);

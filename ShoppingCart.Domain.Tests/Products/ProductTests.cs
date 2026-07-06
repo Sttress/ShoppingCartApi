@@ -39,21 +39,24 @@ public class ProductTests
     }
 
     [Fact]
-    public void DecreaseStock_WithSufficientStock_DecreasesQuantity()
+    public void TryDecreaseStock_WithSufficientStock_DecreasesQuantityAndReturnsTrue()
     {
         var product = Product.Create("Produto Teste", 100m, 10);
 
-        product.DecreaseStock(4);
+        var result = product.TryDecreaseStock(4);
 
+        Assert.True(result);
         Assert.Equal(6, product.Quantity);
     }
 
     [Fact]
-    public void DecreaseStock_WithInsufficientStock_ThrowsAndKeepsQuantityUnchanged()
+    public void TryDecreaseStock_WithInsufficientStock_ReturnsFalseAndKeepsQuantityUnchanged()
     {
         var product = Product.Create("Produto Teste", 100m, 3);
 
-        Assert.Throws<InvalidOperationException>(() => product.DecreaseStock(4));
+        var result = product.TryDecreaseStock(4);
+
+        Assert.False(result);
         Assert.Equal(3, product.Quantity);
     }
 }

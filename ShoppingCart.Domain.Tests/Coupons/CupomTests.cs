@@ -28,4 +28,20 @@ public class CupomTests
         Assert.Equal(5m, cupom.DiscountValue);
         Assert.Equal(DiscountType.FixedAmount, cupom.DiscountType);
     }
+
+    [Fact]
+    public void IsExpired_WithFutureExpiration_ReturnsFalse()
+    {
+        var cupom = new Cupom("PROMO10", DateTime.UtcNow.AddDays(1), 10m, DiscountType.Percentage);
+
+        Assert.False(cupom.IsExpired);
+    }
+
+    [Fact]
+    public void IsExpired_WithPastExpiration_ReturnsTrue()
+    {
+        var cupom = new Cupom("VENCIDO", DateTime.UtcNow.AddDays(-1), 10m, DiscountType.Percentage);
+
+        Assert.True(cupom.IsExpired);
+    }
 }

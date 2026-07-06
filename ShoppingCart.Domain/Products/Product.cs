@@ -1,4 +1,4 @@
-﻿namespace ShoppingCart.Domain.Products;
+namespace ShoppingCart.Domain.Products;
 
 public sealed class Product : BaseEntity
 {
@@ -13,19 +13,20 @@ public sealed class Product : BaseEntity
     public string Name { get; private set; }
     public decimal Price { get; private set; }
     public int Quantity { get; private set; }
-    
-    public static Product Create(string name, decimal price, int quantity) 
+
+    public static Product Create(string name, decimal price, int quantity)
     =>new Product(name, price, quantity);
-    
+
     public bool HasStock(int quantityRequired) => Quantity >= quantityRequired;
 
-    public void DecreaseStock(int quantity)
+    public bool TryDecreaseStock(int quantity)
     {
         if (!HasStock(quantity))
         {
-            throw new InvalidOperationException($"Estoque insuficiente para o produto '{Name}'.");
+            return false;
         }
 
         Quantity -= quantity;
+        return true;
     }
 }

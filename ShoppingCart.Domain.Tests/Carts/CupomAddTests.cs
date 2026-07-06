@@ -54,4 +54,34 @@ public class CupomAddTests
 
         Assert.Equal(0m, discount);
     }
+
+    [Fact]
+    public void IsExpired_WithFutureExpiration_ReturnsFalse()
+    {
+        var cupom = new CupomAdd("PROMO10", DateTime.UtcNow.AddDays(1), 10m, DiscountType.Percentage);
+
+        Assert.False(cupom.IsExpired);
+    }
+
+    [Fact]
+    public void IsExpired_WithPastExpiration_ReturnsTrue()
+    {
+        var cupom = new CupomAdd("VENCIDO", DateTime.UtcNow.AddDays(-1), 10m, DiscountType.Percentage);
+
+        Assert.True(cupom.IsExpired);
+    }
+
+    [Fact]
+    public void FromCupom_MapsAllFieldsCorrectly()
+    {
+        var expiration = new DateTime(2027, 12, 31, 23, 59, 59, DateTimeKind.Utc);
+        var cupom = new Cupom("BEMVINDO10", expiration, 10m, DiscountType.Percentage);
+
+        var cupomAdd = CupomAdd.FromCupom(cupom);
+
+        Assert.Equal(cupom.CouponCode, cupomAdd.CouponCode);
+        Assert.Equal(cupom.Expiration, cupomAdd.Expiration);
+        Assert.Equal(cupom.DiscountValue, cupomAdd.DiscountValue);
+        Assert.Equal(cupom.DiscountType, cupomAdd.DiscountType);
+    }
 }

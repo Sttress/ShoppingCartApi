@@ -16,6 +16,6 @@ public sealed class GetCupomByCodeQueryHandler(IUnitOfWork unitOfWork)
             return CupomErrors.NotFound(request.CouponCode);
         }
 
-        return new CupomResponse(cupom.Id, cupom.CouponCode!, cupom.Expiration, cupom.DiscountValue, cupom.DiscountType);
+        return new CupomResponse(cupom.Id, cupom.CouponCode, cupom.Expiration, cupom.DiscountValue, cupom.DiscountType);
     }
 }
