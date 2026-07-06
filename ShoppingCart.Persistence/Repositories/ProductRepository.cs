@@ -6,7 +6,7 @@ namespace ShoppingCart.Persistence.Repositories;
 public class ProductRepository(AppDbContext context) : IProductRepository
 {
     public Task<Product?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
-        context.Products.AsNoTracking().FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
+        context.Products.FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
 
     public async Task<(IReadOnlyList<Product> Items, int TotalCount)> GetPagedAsync(int page, int pageSize, CancellationToken cancellationToken = default)
     {

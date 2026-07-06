@@ -1,3 +1,4 @@
+using ShoppingCart.Domain.Carts;
 using ShoppingCart.Domain.Coupons;
 using ShoppingCart.Domain.Products;
 
@@ -7,5 +8,6 @@ public interface IUnitOfWork
 {
     IProductRepository Products { get; }
     ICupomRepository Cupons { get; }
+    ICartRepository Carts { get; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

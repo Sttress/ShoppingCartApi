@@ -16,5 +16,6 @@ app.UseHttpsRedirection();
 
 app.MapProductEndpoints();
 app.MapCupomEndpoints();
+app.MapCartEndpoints();
 
 app.Run();

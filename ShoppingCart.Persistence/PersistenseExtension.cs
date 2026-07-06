@@ -13,7 +13,8 @@ public static class PersistenseExtension
     {
         var connectionString = configuration.GetConnectionString("DefaultConnection");
 
-        services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
+        services.AddDbContext<AppDbContext>(options =>
+            options.UseNpgsql(connectionString, npgsql => npgsql.EnableRetryOnFailure()));
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddHostedService<DatabaseSeedHostedService>();
 

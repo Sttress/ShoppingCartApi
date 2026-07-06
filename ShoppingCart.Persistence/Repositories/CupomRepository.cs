@@ -6,7 +6,7 @@ namespace ShoppingCart.Persistence.Repositories;
 public class CupomRepository(AppDbContext context) : ICupomRepository
 {
     public Task<Cupom?> GetByCodeAsync(string couponCode, CancellationToken cancellationToken = default) =>
-        context.Cupons.AsNoTracking().FirstOrDefaultAsync(c => c.CouponCode == couponCode, cancellationToken);
+        context.Cupons.FirstOrDefaultAsync(c => c.CouponCode == couponCode, cancellationToken);
 
     public async Task<(IReadOnlyList<Cupom> Items, int TotalCount)> GetPagedAsync(int page, int pageSize, CancellationToken cancellationToken = default)
     {

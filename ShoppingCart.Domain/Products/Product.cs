@@ -18,4 +18,14 @@ public sealed class Product : BaseEntity
     =>new Product(name, price, quantity);
     
     public bool HasStock(int quantityRequired) => Quantity >= quantityRequired;
+
+    public void DecreaseStock(int quantity)
+    {
+        if (!HasStock(quantity))
+        {
+            throw new InvalidOperationException($"Estoque insuficiente para o produto '{Name}'.");
+        }
+
+        Quantity -= quantity;
+    }
 }
